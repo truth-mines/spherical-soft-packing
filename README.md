@@ -104,8 +104,16 @@ nonnegative vector on the active index set `I` (**Case B**).
 3. **Case B dimension boost (`LowerBound.lean` & `SubspacePeeling.lean`)**: Whenever `U_I` has no
    nonzero nonnegative vector, elementary Gordan separation via minimum-norm projection on the
    simplex (`gordan_separation_on_finset`, avoiding Hahn–Banach) produces a separating direction
-   strictly positive on `I`. Pulling back through the surjective adjoint `A_j^*` extracts a new
-   orthogonal kernel direction inside `ker(C₀)`, raising `dim U₀` by `+1`.
+   strictly positive on `I`. Lifting this separator onto the active blocks and projecting it onto
+   `orthoComp (ker (projOp c_j v_j))` (the orthogonal complement of the current projected
+   operator's kernel) yields a nonzero target `z ∈ orthoComp (ker (projOp c_j v_j))`. The
+   restricted adjoint `ψ : range (projOp c_j v_j) →ₗ[ℝ] orthoComp (ker (projOp c_j v_j))` (not the
+   ambient adjoint `ℝ^n → ℝ^{n+k}`) is injective between equidimensional subspaces and therefore
+   surjective (`exists_range_preimage_projOpAdj`), giving a nonzero preimage
+   `y ∈ range (projOp c_j v_j)`. Normalizing `y` supplies a unit vector
+   `v_new ∈ range (projOp c_j v_j)` orthogonal to the current frame `v_j`; projecting away `v_new`
+   (`Fin.cons v_new v_j`) strictly enlarges the kernel inside `ker(C₀)` and raises its dimension by
+   exactly `+1` (`finrank_ker_projOp_cons`).
 4. **Peeling induction (`SubspacePeeling.lean` & `LowerBound.lean`)**: Because `dim U₀ = d`
    increases by `+1` on every Case B boost and reaches Case A automatically at `d = s`, the inner
    loop terminates on `s - d`. In Case A, `caseA_vertex_peeling` selects a minimal-support
@@ -117,10 +125,24 @@ nonnegative vector on the active index set `I` (**Case B**).
    for `2 ≤ k < n`, achieve `lim sup ≤ 4 k (k - 1)`.
 6. **Unconditional standalone engines (`GramEnergy.lean` & `SubspaceCrossCut.lean`)**:
    `convex_kernel_gram_energy_lower_bound` is proved via minimum-norm optimality on the compact
-   convex hull, Carathéodory's theorem, Jensen's inequality, and vertex peeling;
-   `subspace_crosscut_log_energy_lower_bound` removes spherical geometry entirely by constructing a
-   saturated Case B vector via rank-nullity (`caseB_exists_saturated_vector`) and proving a sharp
-   bilinear Case B peeling inequality (`d (d + 1) ≤ ∑_{a ≠ b ∈ I} exp (H a b)`).
+   convex hull, Carathéodory's theorem, Jensen's inequality, and vertex peeling.
+   `subspace_crosscut_log_energy_lower_bound` removes spherical geometry entirely by inducting on
+   `d = dim(U_I)` across two branches (`subspace_crosscut_log_energy_lower_bound_on_finset`):
+   - **Case A** (`U_I` contains a nonzero vector nonnegative on `I`): `caseA_vertex_peeling`
+     selects a minimal-support nonnegative vector `λ ∈ U_I` and peels an active vertex `v ∈ I`
+     with single-row sum at least `d - 1` (contributing `2 (d - 1)` to the symmetric off-diagonal
+     sum via `sum_offdiag_erase_split`), then restricts to the codimension-1 subspace
+     `coordZeroSub U_I v` vanishing at `v` (`finrank_coord_zero_sub`) and inducts on `d - 1`,
+     giving `2 (d - 1) + (d - 1) (d - 2) = d (d - 1)`.
+   - **Case B** (`U_I` contains no nonzero nonnegative vector on `I`):
+     `caseB_exists_saturated_vector` constructs a vector in `U_I` bounded above by `1` on `I` with
+     at least `d` coordinates equal to `1`; combining this with Jensen's inequality
+     (`exp_bilinear_crosscut_of_log`) gives the bilinear single-row peeling bound
+     `d ≤ ∑_{a ∈ I.erase v} exp (H v a)` (`caseB_vertex_peeling_bilinear` / `caseB_vertex_peeling`).
+     Splitting the symmetric double sum by `sum_offdiag_erase_split` (`2 * row_sum + remaining`)
+     and inducting on `d` over `coordZeroSub U_I v` (which preserves Case B on `I.erase v`) yields
+     the total Case B bound `2 (1 + 2 + … + d) = d (d + 1)`
+     (`subspace_crosscut_log_energy_lower_bound_caseB`), strictly exceeding `d (d - 1)`.
 
 ## Module layout
 

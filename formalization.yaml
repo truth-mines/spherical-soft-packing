@@ -63,30 +63,24 @@ sources:
       Conjecture 1 / Eq. 92)
     authors:
       - Nikola Zlatanov
-    relationship: background
+    relationship: adapts
     note: >-
       Introduces the soft-packing energy formulation for high-SNR AWGN spherical codes, proves in
       Theorem 2 that K*_{n+k, n} equals the t -> +infty limit of minSoftPackingEnergy (n + k) n t
       under t = n * gamma / 4 and rho*_{n+k, n} = 0, proves both endpoints k = 2 and k = n and the
       multiscale upper bound <= 4k(k - 1) (Proposition 5), and states Conjecture 1 (Eq. 92) for
-      n >= 4, 3 <= k <= n - 1. UpperBound.lean formalizes Zlatanov's cross-polytope (k = n) and
-      multiscale upper bound (2 <= k < n) with explicit scale q(t) = t^(-3/4); LowerBound.lean
-      supplies an original asymptotic converse for all 2 <= k <= n. Zlatanov's AWGN
-      error-probability reduction (Theorem 2) is external context and is not re-proved in Lean.
-  - title: >-
-      General Asymptotic Converse, Convex-Kernel Gram Energy Lower Bound, and Unconditional
-      Subspace Cross-Cut Log-Energy Lower Bound
-    type: original-proof
-    relationship: other
-    note: >-
-      Original Lean 4.35.0 proofs of (a) the full asymptotic lower bound for all 2 <= k <= n
-      including rank-deficient limiting packings (3 <= k <= n - 2) via elementary Z-matrix
-      balanced-component decomposition, finite-real delta-perturbed blockwise-log cross-cut
-      inequalities, Case B dimension boosting via Gordan separation and adjoint preimages, and
-      Case A vertex peeling; (b) the standalone convex-kernel Gram energy lower bound via
-      minimum-norm optimality on the compact convex hull, Caratheodory's theorem, Jensen's
-      inequality, and vertex peeling; and (c) the unconditional subspace cross-cut log-energy
-      lower bound via saturated Case B vectors and bilinear vertex peeling.
+      n >= 4, 3 <= k <= n - 1. UpperBound.lean adapts Zlatanov's cross-polytope (k = n) and
+      multiscale upper bound (2 <= k < n) with explicit scale q(t) = t^(-3/4), and
+      tendsto_minSoftPackingEnergy_orthoplex recovers his endpoint values k = 2 and k = n.
+      New contributions in this formalization: (a) LowerBound.lean proves the general asymptotic
+      converse for all 2 <= k <= n (including the rank-deficient regime 3 <= k <= n - 2 starting
+      at (5, 3)) via elementary Z-matrix balanced-component decomposition, delta-perturbed
+      blockwise-log cross-cut inequalities, Case B dimension boosting via restricted adjoint
+      preimages, and Case A vertex peeling; (b) GramEnergy.lean proves the standalone
+      convex_kernel_gram_energy_lower_bound; and (c) SubspaceCrossCut.lean proves the standalone
+      unconditional subspace_crosscut_log_energy_lower_bound via Case A minimal-support peeling
+      and Case B saturated-vector peeling. Zlatanov's AWGN error-probability reduction (Theorem 2)
+      is external context and is not re-proved in Lean.
   - title: "The Closest Packing of Spherical Caps in n Dimensions"
     type: paper
     id: "doi:10.1017/S2040618500033219"
@@ -158,20 +152,25 @@ automation:
   methods:
     - method: agent
       tool_setup: >-
-        AI-assisted mathematical proof development (elementary Z-matrix decomposition,
-        delta-perturbed cross-cut peeling, Case B dimension boosting, convex-kernel Gram energy
-        bound, and unconditional Case B saturated-vector peeling), Lean 4.35.0 formalization over
-        Mathlib, and standalone Palomar module-system packaging under human supervision by Toru
-        Tanaka. Separate automated scripts and agent checks performed the dated prior-art search,
-        citation resolution, statement-fidelity audit, and repository hygiene audit.
+        Agentic LLM workflows under human supervision by Toru Tanaka materially contributed across
+        all stages: (1) mathematical proof development (elementary Z-matrix decomposition,
+        delta-perturbed cross-cut peeling, Case B restricted-adjoint dimension boosting,
+        convex-kernel Gram energy bound, and Case A/B subspace cross-cut log-energy peeling) and
+        Lean 4.35.0 formalization over Mathlib (initial commits 2026-11-30 to 2026-12-01; exact
+        per-commit model identifiers were not logged in repository metadata); and (2) Antigravity
+        agent sessions (Claude Opus 5.5) carrying out standalone Palomar Comparator packaging,
+        dated prior-art and Zeng (BW2-B40-P04) positioning checks, statement-fidelity audits, and
+        review revisions on 2026-12-07.
   notes: >-
-    Agentic LLM workflows assisted with proof discovery, Lean 4.35.0 formalization, and standalone
-    Palomar packaging under human supervision by Toru Tanaka. Lean's kernel (Lean 4.35.0) and
-    Palomar Comparator mechanically verify only the formal Lean proofs, checking that the three
-    theorem declarations in Solution.lean match the types in Challenge.lean using only the three
-    permitted standard axioms (propext, Classical.choice, Quot.sound) with zero sorry, zero
-    native_decide, and zero decide. Literature searches, citation checks, and statement-fidelity
-    audits are separate automated external checks and are not verified by Lean's kernel.
+    Agentic LLM workflows (including recorded Claude Opus 5.5 / Antigravity sessions for 2026-12-07
+    standalone packaging, auditing, and review revisions, and unlogged LLM sessions for the initial
+    proof discovery and Lean 4.35.0 formalization) materially contributed under human supervision
+    by Toru Tanaka. Lean's kernel (Lean 4.35.0) and Palomar Comparator mechanically verify only the
+    formal Lean proofs, checking that the three theorem declarations in Solution.lean match the
+    types in Challenge.lean using only the three permitted standard axioms (propext,
+    Classical.choice, Quot.sound) with zero sorry, zero native_decide, and zero decide. Literature
+    searches, citation checks, and statement-fidelity audits are separate automated external checks
+    and are not verified by Lean's kernel.
 fidelity:
   divergences: >-
     All definitions in Challenge.lean are stated directly over Mathlib without surrogate or proxy
