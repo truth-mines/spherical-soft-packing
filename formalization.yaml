@@ -63,7 +63,7 @@ sources:
       Conjecture 1 / Eq. 92)
     authors:
       - Nikola Zlatanov
-    relationship: adapts
+    relationship: background
     note: >-
       Introduces the soft-packing energy formulation for high-SNR AWGN spherical codes, proves in
       Theorem 2 that K*_{n+k, n} equals the t -> +infty limit of minSoftPackingEnergy (n + k) n t
