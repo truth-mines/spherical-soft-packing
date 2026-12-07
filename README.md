@@ -96,24 +96,45 @@ nonnegative vector on the active index set `I` (**Case B**).
    graph `⟨u_i, u_h⟩ < 0` span mutually orthogonal subspaces, and the dependent components carry
    unique strictly positive probability vectors `p_a` (`p_a(i) ≤ 1 / 2`) forming a disjoint-support
    orthogonal basis of `ker (w ↦ ∑ i, w_i • u_i)` with `s ≥ k`.
-2. **Finite-real `δ`-perturbed blockwise-log cross-cut inequality (`LowerBound.lean`)**: For every
-   `δ > 0`, put `H_δ(a, b) = log ((M_{ab} + δ) / 4)` where `M_{ab} = ∑_{i ∈ V_a, h ∈ V_b} L_{ih}`.
-   Lifting any sign-changing `α ∈ U_I` along the sequence and applying concavity of `log` inside
-   each block using `p_a(i) p_b(h) ≤ 1 / 4` yields
+2. **Sign-consistent `BoostState` and finite-real `δ`-perturbed blockwise-log cross-cut inequality
+   (`LowerBound.lean`)**: Along any boosted subsequence, `BoostState` tracks the orthonormal
+   projected-away frame `v_j = (v_{j,1}, …, v_{j,m})` together with positive scales `σ_{j,l} > 0`
+   whose rescaled adjoint images `σ_{j,l} (C_j)^T v_{j,l} → z_l` satisfy `⟨p_a, z_l⟩ > 0` for
+   every active block `a ∈ I` (`hz_lim`, `hz_pos`), while the kernels `ker (projOp c_j v_j)`
+   converge to a limiting `d`-dimensional subspace `U₀Full ≤ ker (C₀)`. For any sign-changing
+   `α ∈ U_I`, lifting `w_j = w_j^+ - w_j^- ∈ ker (projOp c_j v_j)` gives equal projected images
+   `projPerp v_j (C_j w_j^+) = projPerp v_j (C_j w_j^-)`. Expanding the full inner product along
+   `v_j` and its orthogonal complement (`innerProd_eq_projFrame_add_perp`) yields
+   `⟨C_j w_j^+, C_j w_j^-⟩ = ∑_l ⟨C_j w_j^+, v_{j,l}⟩ ⟨C_j w_j^-, v_{j,l}⟩ + ‖projPerp v_j (C_j w_j^+)‖²`.
+   Since `σ_{j,l} ⟨C_j w_j^+, v_{j,l}⟩ → ∑_{a ∈ I} α_a^+ ⟨p_a, z_l⟩ > 0` and
+   `σ_{j,l} ⟨C_j w_j^-, v_{j,l}⟩ → ∑_{b ∈ I} α_b^- ⟨p_b, z_l⟩ > 0` with `σ_{j,l} > 0`, every frame
+   product is eventually strictly positive while the squared perpendicular norm is nonnegative;
+   hence `0 ≤ ⟨C_j w_j^+, C_j w_j^-⟩` eventually (`hdot_nonneg`). Applying concavity of `log` to
+   `H_δ(a, b) = log ((M_{ab} + δ) / 4)` (where `M_{ab} = ∑_{i ∈ V_a, h ∈ V_b} L_{ih}` and
+   `p_a(i) p_b(h) ≤ 1 / 4`) then proves `sign_consistent_implies_star`:
    `0 ≤ ∑_{a, b ∈ I} max 0 (α a) * max 0 (-α b) * H_δ(a, b)`.
 3. **Case B dimension boost (`LowerBound.lean` & `SubspacePeeling.lean`)**: Whenever `U_I` has no
    nonzero nonnegative vector, elementary Gordan separation via minimum-norm projection on the
    simplex (`gordan_separation_on_finset`, avoiding Hahn–Banach) produces a separating direction
    strictly positive on `I`. Lifting this separator onto the active blocks and projecting it onto
    `orthoComp (ker (projOp c_j v_j))` (the orthogonal complement of the current projected
-   operator's kernel) yields a nonzero target `z ∈ orthoComp (ker (projOp c_j v_j))`. The
-   restricted adjoint `ψ : range (projOp c_j v_j) →ₗ[ℝ] orthoComp (ker (projOp c_j v_j))` (not the
-   ambient adjoint `ℝ^n → ℝ^{n+k}`) is injective between equidimensional subspaces and therefore
-   surjective (`exists_range_preimage_projOpAdj`), giving a nonzero preimage
-   `y ∈ range (projOp c_j v_j)`. Normalizing `y` supplies a unit vector
-   `v_new ∈ range (projOp c_j v_j)` orthogonal to the current frame `v_j`; projecting away `v_new`
-   (`Fin.cons v_new v_j`) strictly enlarges the kernel inside `ker(C₀)` and raises its dimension by
-   exactly `+1` (`finrank_ker_projOp_cons`).
+   operator's kernel) yields a nonzero target `z_seq j ∈ orthoComp (ker (projOp c_j v_j))`
+   converging to `z_new` with `⟨p_a, z_new⟩ > 0` for every `a ∈ I`. The restricted adjoint
+   `ψ : range (projOp c_j v_j) →ₗ[ℝ] orthoComp (ker (projOp c_j v_j))` (not the ambient adjoint
+   `ℝ^n → ℝ^{n+k}`) is injective between equidimensional subspaces and therefore surjective
+   (`exists_range_preimage_projOpAdj`), giving a nonzero preimage `y_j ∈ range (projOp c_j v_j)`.
+   Setting `σ_new j = ‖y_j‖ > 0` and `v_new j = (σ_new j)⁻¹ • y_j` preserves the exact rescaled
+   adjoint identity `σ_new j * (C_j)^T v_new j = (projOpAdj c_j v_j) y_j = z_seq j → z_new` (so
+   the new direction automatically satisfies the positivity invariant `hz_pos`), while projecting
+   away `v_new j` (`Fin.cons (v_new j) v_j`) raises `dim (ker (projOp))` by exactly `+1`
+   (`finrank_ker_projOp_cons`). Finally, for every frame index `l` and any active block `a₀ ∈ I`,
+   `C_j p_{a₀} → C₀ p_{a₀} = 0` while `σ'_{j,l} ⟨C_j p_{a₀}, v'_{j,l}⟩ → ⟨p_{a₀}, z'_l⟩ > 0`,
+   forcing the inverse scale `(σ'_{j,l})⁻¹ → 0` (`hσ'_inv_zero`). Consequently, for every
+   converging kernel basis vector `e'_j r ∈ ker (projOp c_j v'_j)` (`e'_j r → e0' r`), its
+   perpendicular image `projPerp v'_j (C_j e'_j r)` vanishes identically and
+   `‖C_j e'_j r‖² = ∑_l ((σ'_{j,l})⁻¹ ⟨e'_j r, σ'_{j,l} (C_j)^T v'_{j,l}⟩)² → 0`, proving
+   `C₀ e0' r = 0` (`he0'_ker`) so the enlarged `(d + 1)`-dimensional limiting subspace stays inside
+   `ker (C₀)`.
 4. **Peeling induction (`SubspacePeeling.lean` & `LowerBound.lean`)**: Because `dim U₀ = d`
    increases by `+1` on every Case B boost and reaches Case A automatically at `d = s`, the inner
    loop terminates on `s - d`. In Case A, `caseA_vertex_peeling` selects a minimal-support
