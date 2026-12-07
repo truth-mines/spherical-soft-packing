@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "SphericalSoftPacking.tendsto_minSoftPackingEnergy_orthoplex",
+    "SphericalSoftPacking.convex_kernel_gram_energy_lower_bound",
+    "SphericalSoftPacking.subspace_crosscut_log_energy_lower_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

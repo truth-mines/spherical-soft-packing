@@ -1,0 +1,251 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: >-
+    Exact Asymptotic Spherical Soft-Packing Energy in the Orthoplex-Bound Range
+  description: >-
+    Standalone Lean 4.35.0 formalization establishing the exact asymptotic minimum Gaussian
+    soft-packing energy of M = n + k unit vectors in R^n throughout the orthoplex-bound range
+    2 <= k <= n, together with two standalone lower-bound theorems in discrete geometry and linear
+    algebra. For a spherical codebook C = (c_1, ..., c_M) in (S^{n-1})^M and real scale t, define
+    softPackingEnergy t C = sum_{i != j} exp(t * <c_i, c_j>) over all M(M - 1) ordered off-diagonal
+    pairs, and minSoftPackingEnergy M n t = sInf (Set.range (softPackingEnergy t)). Our main theorem
+    (tendsto_minSoftPackingEnergy_orthoplex) proves that for every 2 <= k <= n,
+    lim_{t -> +infty} minSoftPackingEnergy (n + k) n t = 4 * k * (k - 1). In Nikola Zlatanov
+    (arXiv:2608.25805v1, August 2026), Theorem 2 identifies the optimal high-SNR AWGN
+    error-probability leading coefficient K*_{n+k, n} with this soft-packing energy limit under
+    t = n * gamma / 4 and Rankin's orthoplex packing correlation rho*_{n+k, n} = 0; Zlatanov
+    established both endpoints (k = 2 giving 8, k = n giving 4n(n - 1)) and a multiscale upper bound
+    <= 4k(k - 1) (Proposition 5), leaving the matching lower bound for n >= 4, 3 <= k <= n - 1 as
+    Conjecture 1 (Eq. 92). Xiaojian Zeng (ArtificialZeng/AI-Has-Taste, BW2-B40-P04, September 2026)
+    gave an unformalized LaTeX proof of the single smallest intermediate case (n, k) = (4, 3)
+    (K*_{7, 4} = 24) via affine kernel projections and weighted AM-GM; our general asymptotic
+    converse covers all 2 <= k <= n, including the rank-deficient regime 3 <= k <= n - 2 starting
+    at (n, k) = (5, 3). Explicit scope disclosure: Lean proves the exact soft-packing energy limit
+    lim_{t -> +infty} minSoftPackingEnergy (n + k) n t = 4k(k - 1) and the two general standalone
+    theorems below, whereas Zlatanov's AWGN error-probability reduction (Theorem 2) and Rankin's
+    orthoplex bound rho*_{n+k, n} = 0 are external context from the literature and are not
+    re-proved in Lean. The two standalone theorems are: (1) convex_kernel_gram_energy_lower_bound,
+    proving sum_{a != b} f(<x_a, x_b>) >= f(0) * (s - r) * (s - r - 1) for any r + 1 <= s,
+    x : Fin s -> (Fin r -> R), and convex monotone nonnegative f : R -> R; and
+    (2) subspace_crosscut_log_energy_lower_bound, proving dim(U) * (dim(U) - 1) <= sum_{a != b}
+    exp(H a b) unconditionally for every subspace U <= (Fin s -> R) and every symmetric matrix H
+    satisfying the sign-changing cross-cut inequality
+    0 <= sum_{a, b} max 0 (alpha a) * max 0 (-alpha b) * H a b. All proofs in Solution.lean and
+    SphericalSoftPacking/ are verified by Lean 4.35.0 with zero sorry outside Challenge.lean, zero
+    native_decide, zero decide, and only the three standard Lean axioms (propext, Classical.choice,
+    Quot.sound).
+  authors:
+    - Toru Tanaka
+  responsible_maintainers:
+    - Toru Tanaka
+  license: MIT
+classification:
+  arxiv:
+    - math.MG
+    - math.OC
+    - math.CO
+    - cs.IT
+  msc2020:
+    - 52C17
+    - 94B65
+    - 52A40
+    - 15B48
+    - 41A60
+sources:
+  - title: >-
+      Beyond Minimum Distance: The Optimal Leading Coefficient in the High-SNR Error-Probability
+      Expansion for AWGN Spherical Codes
+    type: paper
+    id: "doi:10.48550/arXiv.2608.25805"
+    location: >-
+      arXiv:2608.25805v1 (August 2026); Section III (Theorem 2), Section VII (Proposition 5,
+      Conjecture 1 / Eq. 92)
+    authors:
+      - Nikola Zlatanov
+    relationship: adapts
+    note: >-
+      Introduces the soft-packing energy formulation for high-SNR AWGN spherical codes, proves in
+      Theorem 2 that K*_{n+k, n} equals the t -> +infty limit of minSoftPackingEnergy (n + k) n t
+      under t = n * gamma / 4 and rho*_{n+k, n} = 0, proves both endpoints k = 2 and k = n and the
+      multiscale upper bound <= 4k(k - 1) (Proposition 5), and states Conjecture 1 (Eq. 92) for
+      n >= 4, 3 <= k <= n - 1. UpperBound.lean formalizes Zlatanov's cross-polytope (k = n) and
+      multiscale upper bound (2 <= k < n) with explicit scale q(t) = t^(-3/4); LowerBound.lean
+      supplies an original asymptotic converse for all 2 <= k <= n. Zlatanov's AWGN
+      error-probability reduction (Theorem 2) is external context and is not re-proved in Lean.
+  - title: >-
+      General Asymptotic Converse, Convex-Kernel Gram Energy Lower Bound, and Unconditional
+      Subspace Cross-Cut Log-Energy Lower Bound
+    type: original-proof
+    relationship: other
+    note: >-
+      Original Lean 4.35.0 proofs of (a) the full asymptotic lower bound for all 2 <= k <= n
+      including rank-deficient limiting packings (3 <= k <= n - 2) via elementary Z-matrix
+      balanced-component decomposition, finite-real delta-perturbed blockwise-log cross-cut
+      inequalities, Case B dimension boosting via Gordan separation and adjoint preimages, and
+      Case A vertex peeling; (b) the standalone convex-kernel Gram energy lower bound via
+      minimum-norm optimality on the compact convex hull, Caratheodory's theorem, Jensen's
+      inequality, and vertex peeling; and (c) the unconditional subspace cross-cut log-energy
+      lower bound via saturated Case B vectors and bilinear vertex peeling.
+  - title: "The Closest Packing of Spherical Caps in n Dimensions"
+    type: paper
+    id: "doi:10.1017/S2040618500033219"
+    location: >-
+      Proceedings of the Glasgow Mathematical Association 2(3), pp. 139-144 (1955)
+    authors:
+      - R. A. Rankin
+    relationship: background
+    note: >-
+      Establishes the orthoplex bound giving optimal packing correlation rho*_{n+k, n} = 0 for
+      n + 2 <= M <= 2n (i.e., 2 <= k <= n), which motivates the zero-centered soft-packing energy
+      in Zlatanov (arXiv:2608.25805v1). Rankin's orthoplex bound is external mathematical context
+      and is not re-proved in Lean.
+  - title: >-
+      BW2-B40-P04: Proof of K*_{7, 4} = 24 for Zlatanov's Conjecture 1 at (n, k) = (4, 3)
+    type: other
+    location: >-
+      https://github.com/ArtificialZeng/AI-Has-Taste/blob/572809f57aca1ff5c9cfc781db1a0d71a574abfc/reproducible_source_code/BigWIN2/BW2-B40-P04/source/manuscript/main.tex
+      (September 2026)
+    authors:
+      - Xiaojian Zeng
+    relationship: background
+    note: >-
+      Unformalized 5-page LaTeX proof of the single smallest intermediate case (n, k) = (4, 3)
+      (K*_{7, 4} = 24) using affine kernel projections and weighted AM-GM. While the full-rank
+      weighted AM-GM mechanism extends along k = n - 1 (where M = 2k + 1 forces s = k balanced
+      components and full limiting rank n), it breaks down in the rank-deficient regime
+      3 <= k <= n - 2 starting at (n, k) = (5, 3) (e.g., the four antipodal pairs {+-e_1, ...,
+      +-e_4} spanning only 4 dimensions with s = 4 > 3 = k). Explicitly credited as partial prior
+      art for the (4, 3) case.
+  - title: "Neural collapse in the orthoplex regime"
+    type: paper
+    id: "doi:10.48550/arXiv.2603.20587"
+    location: >-
+      arXiv:2603.20587v1 (March 2026); Proposition 10
+    authors:
+      - James Alcala
+      - Rayna Andreeva
+      - Vladimir A. Kobzar
+      - Dustin G. Mixon
+      - Sanghoon Na
+      - Shashank Sule
+      - Yangxinyu Xie
+    relationship: background
+    note: >-
+      Classifies spherical packings attaining Rankin's orthoplex bound in the regime
+      n + 2 <= M <= 2n.
+status:
+  scope: >-
+    Complete sorry-free Lean 4.35.0 formalization of all three headline theorems in Challenge.lean
+    using only the three standard Lean axioms (propext, Classical.choice, Quot.sound), zero
+    native_decide, and zero decide. Proves: (1) tendsto_minSoftPackingEnergy_orthoplex establishing
+    lim_{t -> +infty} minSoftPackingEnergy (n + k) n t = 4 * k * (k - 1) for all 2 <= k <= n;
+    (2) convex_kernel_gram_energy_lower_bound for all r + 1 <= s, x : Fin s -> (Fin r -> R), and
+    convex monotone nonnegative f : R -> R; and (3) subspace_crosscut_log_energy_lower_bound for
+    all s, all subspaces U <= (Fin s -> R), and all symmetric matrices H satisfying the cross-cut
+    inequality. Explicit exclusions: Zlatanov's high-SNR AWGN error-probability reduction
+    (arXiv:2608.25805v1, Theorem 2) and Rankin's orthoplex bound rho*_{n+k, n} = 0 are external
+    literature context and are not re-proved in Lean; the finite-scale lower bound
+    4 * k * (k - 1) <= minSoftPackingEnergy (n + k) n t for finite t > 0 and 2 <= k < n remains
+    open and is not claimed here.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+automation:
+  methods:
+    - method: agent
+      tool_setup: >-
+        AI-assisted mathematical proof development (elementary Z-matrix decomposition,
+        delta-perturbed cross-cut peeling, Case B dimension boosting, convex-kernel Gram energy
+        bound, and unconditional Case B saturated-vector peeling), Lean 4.35.0 formalization over
+        Mathlib, and standalone Palomar module-system packaging under human supervision by Toru
+        Tanaka. Separate automated scripts and agent checks performed the dated prior-art search,
+        citation resolution, statement-fidelity audit, and repository hygiene audit.
+  notes: >-
+    Agentic LLM workflows assisted with proof discovery, Lean 4.35.0 formalization, and standalone
+    Palomar packaging under human supervision by Toru Tanaka. Lean's kernel (Lean 4.35.0) and
+    Palomar Comparator mechanically verify only the formal Lean proofs, checking that the three
+    theorem declarations in Solution.lean match the types in Challenge.lean using only the three
+    permitted standard axioms (propext, Classical.choice, Quot.sound) with zero sorry, zero
+    native_decide, and zero decide. Literature searches, citation checks, and statement-fidelity
+    audits are separate automated external checks and are not verified by Lean's kernel.
+fidelity:
+  divergences: >-
+    All definitions in Challenge.lean are stated directly over Mathlib without surrogate or proxy
+    definitions. Three formalization conventions and scope boundaries deserve explicit disclosure:
+    (1) Scope of the AWGN connection: Lean directly formalizes and proves the zero-centered
+    Gaussian soft-packing energy limit lim_{t -> +infty} minSoftPackingEnergy (n + k) n t =
+    4 * k * (k - 1) for 2 <= k <= n (matching Zlatanov's normalized soft-packing energy G_gamma
+    under t = n * gamma / 4 and rho*_{n+k, n} = 0, summing over all M(M - 1) ordered off-diagonal
+    pairs). The reduction of the high-SNR AWGN error-probability leading coefficient K*_{n+k, n}
+    to this energy limit (Zlatanov Theorem 2) and Rankin's orthoplex bound rho*_{n+k, n} = 0 are
+    external context not re-proved in Lean.
+    (2) Coordinate representation: unit vectors in S^{n-1} subset R^n are represented directly as
+    functions Fin n -> R satisfying innerProd x x = sum_i x_i * x_i = 1, which is canonically
+    isometric to EuclideanSpace R (Fin n) while avoiding WithLp coercions.
+    (3) Infimum non-vacuity: minSoftPackingEnergy M n t is defined via sInf on R over
+    Set.range (softPackingEnergy t). Whenever 2 <= k <= n we have 1 <= n, so SphericalCode (n + k)
+    n is nonempty (e.g., all vectors equal to e_0) and softPackingEnergy t is bounded below by 0;
+    hence sInf is a genuine finite infimum with no vacuous sInf = 0 degenerate case.
+    (4) Unconditional dimension range in subspace_crosscut_log_energy_lower_bound: the theorem is
+    stated for arbitrary Module.finrank R U (including 0 and 1, where d * (d - 1) = 0 holds
+    trivially), strictly encompassing the nontrivial regime dim(U) >= 2.
+review:
+  status: agent-reviewed
+  reviewers:
+    - "Separate automated statement-fidelity, literature-search, and repository hygiene checks (not kernel-verified)"
+    - "Mechanical Lean 4.35.0 kernel build, axiom check, and Palomar Comparator check on the formal proofs"
+  notes: >-
+    No independent human mathematical peer review has been performed yet; Toru Tanaka supervised
+    the workflow as responsible author and maintainer. Mechanical verification applies only to the
+    formal Lean proofs: Lean 4.35.0 checks all modules in SphericalSoftPacking/ and Solution.lean,
+    and Palomar Comparator checks the three theorem declarations listed in comparator.json against
+    Challenge.lean under the permitted standard axioms. Separately, automated external prior-art
+    searches on 2026-11-30 across arXiv, OpenAlex, Crossref, InspireHEP, GitHub code/issues/PRs,
+    Palomar Registry, lefttosolve2/open-math-agents, aiXiv, and MathOverflow queried "2608.25805",
+    "Zlatanov", "4k(k-1)", "orthoplex-bound", "soft-packing", "Gaussian soft-packing",
+    "BW2-B40-P04", and "convex kernel Gram energy" (with a live Palomar Registry recheck on
+    2026-12-07 finding 0 entries). That audit identified Xiaojian Zeng's September 2026
+    unformalized LaTeX proof of the single case (n, k) = (4, 3) (ArtificialZeng/AI-Has-Taste,
+    BW2-B40-P04), and found no public general proof or Lean 4 formalization covering the full
+    intermediate range n >= 4, 3 <= k <= n - 1 (especially the rank-deficient regime
+    3 <= k <= n - 2) or the two standalone theorems. Coverage limits apply: paywalled or unindexed
+    literature, MathSciNet, zbMATH, and Google Scholar were not exhaustively searched, so
+    mathematical priority and novelty outside the searched public venues are unknown.
+alignment:
+  namespace: SphericalSoftPacking
+  statements:
+    - source: >-
+        Exact asymptotic Gaussian soft-packing energy limit in the orthoplex-bound range
+        (resolving the soft-packing energy limit of Zlatanov arXiv:2608.25805v1 Conjecture 1
+        across 3 <= k <= n - 1 and uniformly recovering endpoints k = 2 and k = n)
+      lean: "SphericalSoftPacking.tendsto_minSoftPackingEnergy_orthoplex"
+      module: Challenge
+      status: proved
+      note: >-
+        Proves lim_{t -> +infty} minSoftPackingEnergy (n + k) n t = 4 * k * (k - 1) for all
+        2 <= k <= n. Zlatanov's Theorem 2 (AWGN error-probability reduction) and Rankin's
+        orthoplex bound rho*_{n+k, n} = 0 are external context not re-proved in Lean.
+    - source: >-
+        Standalone convex-kernel Gram energy lower bound:
+        sum_{a != b} f(<x_a, x_b>) >= f(0) * (s - r) * (s - r - 1)
+      lean: "SphericalSoftPacking.convex_kernel_gram_energy_lower_bound"
+      module: Challenge
+      status: proved
+      note: >-
+        Holds for every r + 1 <= s, every x : Fin s -> (Fin r -> R), and every convex, monotone,
+        nonnegative f : R -> R (with ReLU and exponential specializations in GramEnergy.lean).
+    - source: >-
+        Standalone unconditional subspace cross-cut log-energy lower bound:
+        dim(U) * (dim(U) - 1) <= sum_{a != b} exp(H a b)
+      lean: "SphericalSoftPacking.subspace_crosscut_log_energy_lower_bound"
+      module: Challenge
+      status: proved
+      note: >-
+        Proved unconditionally by pure finite-dimensional linear algebra and convexity without
+        spherical geometry, compactness, or Gordan separation (with the sharp Case B bound
+        d * (d + 1) <= sum_{a != b in I} exp(H a b) in SubspaceCrossCut.lean).
+acknowledgements: "Mathlib and the Lean 4 toolchain (Lean, Lake, Comparator, con-ron)."

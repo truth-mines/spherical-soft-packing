@@ -1,0 +1,41 @@
+{
+  "title": "Exact Asymptotic Spherical Soft-Packing Energy in the Orthoplex-Bound Range (Lean 4)",
+  "description": "Standalone Lean 4.35.0 formalization proving that for every 2 <= k <= n, the minimum zero-centered Gaussian soft-packing energy minSoftPackingEnergy (n + k) n t = inf_{C in (S^{n-1})^{n+k}} sum_{i != j} exp(t <c_i, c_j>) converges to 4k(k - 1) as t -> +infty, together with two standalone lower-bound theorems: a convex-kernel Gram energy lower bound sum_{a != b} f(<x_a, x_b>) >= f(0)(s - r)(s - r - 1) for r + 1 <= s and convex monotone nonnegative f, and an unconditional subspace cross-cut log-energy lower bound dim(U)(dim(U) - 1) <= sum_{a != b} exp(H a b) for any subspace U <= R^s and symmetric matrix H satisfying the sign-changing cross-cut inequality. Combined with Nikola Zlatanov's external high-SNR AWGN reduction (arXiv:2608.25805v1, Theorem 2) and Rankin's 1955 orthoplex bound rho*_{n+k, n} = 0 (neither re-proved in Lean), the main theorem resolves Zlatanov's Conjecture 1 (n >= 4, 3 <= k <= n - 1) across both full-rank and rank-deficient limiting regimes (beyond Xiaojian Zeng's unformalized LaTeX proof of the (4, 3) case) and recovers both endpoints k = 2 and k = n. All proofs are verified by Lean 4.35.0 with zero sorry outside Challenge.lean, zero native_decide, zero decide, and only the three standard axioms (propext, Classical.choice, Quot.sound).",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Tanaka, Toru",
+      "orcid": "0009-0000-1892-9641"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "spherical codes",
+    "soft-packing energy",
+    "orthoplex bound",
+    "Zlatanov conjecture",
+    "Gram matrix",
+    "discrete geometry",
+    "convex kernel",
+    "AWGN channel"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.48550/arXiv.2608.25805",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1017/S2040618500033219",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.48550/arXiv.2603.20587",
+      "relation": "cites",
+      "scheme": "doi"
+    }
+  ]
+}

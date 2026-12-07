@@ -1,0 +1,5 @@
+module
+
+public import SphericalSoftPacking.OrthoplexLimit
+public import SphericalSoftPacking.GramEnergy
+public import SphericalSoftPacking.SubspaceCrossCut
