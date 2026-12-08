@@ -109,16 +109,32 @@ nonnegative vector on the active index set `I` (**Case B**).
    Since `σ_{j,l} ⟨C_j w_j^+, v_{j,l}⟩ → ∑_{a ∈ I} α_a^+ ⟨p_a, z_l⟩ > 0` and
    `σ_{j,l} ⟨C_j w_j^-, v_{j,l}⟩ → ∑_{b ∈ I} α_b^- ⟨p_b, z_l⟩ > 0` with `σ_{j,l} > 0`, every frame
    product is eventually strictly positive while the squared perpendicular norm is nonnegative;
-   hence `0 ≤ ⟨C_j w_j^+, C_j w_j^-⟩` eventually (`hdot_nonneg`). Applying concavity of `log` to
-   `H_δ(a, b) = log ((M_{ab} + δ) / 4)` (where `M_{ab} = ∑_{i ∈ V_a, h ∈ V_b} L_{ih}` and
-   `p_a(i) p_b(h) ≤ 1 / 4`) then proves `sign_consistent_implies_star`:
+   hence `0 ≤ ⟨C_j w_j^+, C_j w_j^-⟩ = ∑_{i ≠ h} (w_j^+)_i (w_j^-)_h ⟨c_i^{(j)}, c_h^{(j)}⟩`
+   eventually (`hdot_nonneg`). Because off-diagonal exponential limits `L_{ih} ≥ 0` can vanish,
+   Lean does not take `log` of the raw limits directly; instead it multiplies `hdot_nonneg` by
+   `t_j > 0`, rewrites `t_j ⟨c_i^{(j)}, c_h^{(j)}⟩ = log (exp (t_j ⟨c_i^{(j)}, c_h^{(j)}⟩))`,
+   bounds each log term above via monotonicity by `log (exp (t_j ⟨c_i^{(j)}, c_h^{(j)}⟩) + δ / 4)`,
+   and passes to the limit `j → ∞` with strictly positive arguments `L_{ih} + δ / 4 > 0` to obtain
+   `0 ≤ ∑_{a, b ∈ I} max 0 (α a) * max 0 (-α b) * (∑_{i ∈ V_a, h ∈ V_b} p_a(i) p_b(h) log (L_{ih} + δ / 4))`.
+   Applying Jensen's inequality (`Real.concaveOn_log`) within each block using the probability
+   weights `p_a(i) p_b(h)` (summing to `1` with `p_a(i) p_b(h) ≤ 1 / 4`, so
+   `∑_{i ∈ V_a, h ∈ V_b} p_a(i) p_b(h) L_{ih} + δ / 4 ≤ (M_{ab} + δ) / 4`, where
+   `M_{ab} = ∑_{i ∈ V_a, h ∈ V_b} L_{ih}`) gives `H_δ(a, b) = log ((M_{ab} + δ) / 4)` and proves
+   `sign_consistent_implies_star`:
    `0 ≤ ∑_{a, b ∈ I} max 0 (α a) * max 0 (-α b) * H_δ(a, b)`.
 3. **Case B dimension boost (`LowerBound.lean` & `SubspacePeeling.lean`)**: Whenever `U_I` has no
    nonzero nonnegative vector, elementary Gordan separation via minimum-norm projection on the
-   simplex (`gordan_separation_on_finset`, avoiding Hahn–Banach) produces a separating direction
-   strictly positive on `I`. Lifting this separator onto the active blocks and projecting it onto
-   `orthoComp (ker (projOp c_j v_j))` (the orthogonal complement of the current projected
-   operator's kernel) yields a nonzero target `z_seq j ∈ orthoComp (ker (projOp c_j v_j))`
+   simplex (`gordan_separation_on_finset`, avoiding Hahn–Banach) is applied directly to the **full**
+   limiting coordinate subspace `U₀ ≤ ℝ^s`, producing a separator `u_vec : Fin s → ℝ` orthogonal to
+   all of `U₀` (`hu_ortho`) that is strictly positive on `I` (`hu_pos`) and may be nonzero on
+   inactive coordinates `a ∉ I`. Lifting `u_vec` across **all** balanced components as
+   `z_new = ∑_{a : Fin s} (u_vec a / ‖p_a‖²) • p_a` preserves `⟨p_a, z_new⟩ = u_vec a` for every
+   `a` (so `⟨p_a, z_new⟩ > 0` on `I`) and makes `z_new` orthogonal to every limiting kernel basis
+   vector `e0 r ∈ U₀Full` (`hz_new_ortho_e0`, since each `e0 r = ∑_a α_a p_a` with `α ∈ U₀`
+   satisfies `⟨z_new, e0 r⟩ = ⟨u_vec, α⟩ = 0`). Projecting `z_new` onto
+   `orthoComp (ker (projOp c_j v_j))` via `z_seq j = z_new - projFrame (e_j) z_new` therefore has
+   `projFrame (e_j) z_new = ∑_r ⟨z_new, e_j r⟩ • e_j r → 0` (since `e_j r → e0 r` and
+   `⟨z_new, e0 r⟩ = 0`), yielding a nonzero target `z_seq j ∈ orthoComp (ker (projOp c_j v_j))`
    converging to `z_new` with `⟨p_a, z_new⟩ > 0` for every `a ∈ I`. The restricted adjoint
    `ψ : range (projOp c_j v_j) →ₗ[ℝ] orthoComp (ker (projOp c_j v_j))` (not the ambient adjoint
    `ℝ^n → ℝ^{n+k}`) is injective between equidimensional subspaces and therefore surjective
